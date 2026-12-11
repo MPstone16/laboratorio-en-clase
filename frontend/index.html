@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- <link rel="stylesheet" href="assets/styles/main.css" /> -->
+  <title>Página Web de MR</title>
+</head>
+
+<body>
+  <h1>
+    Hola Mundo! Esta es la página web de Miguel.
+  </h1>
+
+  <form>
+    <h2>
+      Contáctame
+    </h2>
+
+    <div>
+      <span>Nombre:</span>
+      <input type="text" id="name" name="name" />
+    </div>
+    <div>
+      <span>Correo electrónico:</span>
+      <input type="text" id="email" name="email" />
+    </div>
+
+    <div>
+      <input type="submit" value="Enviar">
+    </div>
+
+    <p id="status"></p>
+
+  </form>
+
+  <ul id="contacts"></ul>
+
+  <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.8.4/dist/socket.io.min.js"></script>
+  <script src="assets/js/main.js"></script>
+
+</body>

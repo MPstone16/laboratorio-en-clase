@@ -1,0 +1,53 @@
+services:
+  pg-primary:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: mydb
+    command: postgres -c wal_level=replica -c hba_file=/etc/postgresql/pg_hba.conf
+    ports:
+      - "5435:5432"
+    volumes:
+      - primary_data:/var/lib/postgresql/data
+      - ./pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+
+  pg-replica:
+    image: postgres:16
+    depends_on:
+      - pg-primary
+    environment:
+      POSTGRES_PASSWORD: secret
+      PGPASSWORD: secret
+    entrypoint: >
+      bash -c "until pg_isready -h pg-primary -p 5432; do sleep 1; done &&
+      pg_basebackup -h pg-primary -p 5432 -U app -D /var/lib/postgresql/data -Fp -Xs -R &&
+      touch /var/lib/postgresql/data/standby.signal &&
+      chown -R postgres:postgres /var/lib/postgresql/data &&
+      chmod 0700 /var/lib/postgresql/data &&
+      exec gosu postgres postgres"
+    ports:
+      - "5433:5432"
+    volumes:
+      - replica_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: backend-website-distribuidas
+    environment:
+      DATABASE_URL: postgres://app:secret@pg-primary:5432/mydb
+    ports:
+      - "8080:8080"
+  frontend:
+    build:
+      dockerfile: frontend/Dockerfile
+      context: .
+    image: frontend-website-distribuidas
+    ports:
+      - "3000:8080"
+      
+volumes:
+  primary_data:
+  replica_data:
